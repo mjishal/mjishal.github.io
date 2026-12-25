@@ -1,4 +1,4 @@
-﻿/* ── LOADER ── */
+/* ── LOADER ── */
 const ldName = document.getElementById('ld-name');
 const ldPct  = document.getElementById('ld-pct');
 const TITLE  = 'M.Jishal';
@@ -107,7 +107,7 @@ function lines() {
 /* ── TYPED.JS ── */
 setTimeout(() => {
   new Typed('#typed', {
-    strings: ['AI Developer.','Backend Engineer.','Systems Builder.','LLM Integrator.','Automation Nerd.','CS Student.'],
+    strings: ['AI Engineer.','Agentic AI Builder.','Full-Stack Developer.','Game Developer.','AI Agent Manager.','CS Student.'],
     typeSpeed: 65, backSpeed: 42, loop: true, backDelay: 1600,
   });
 }, 2500);
@@ -271,3 +271,135 @@ async function sendMsg() {
     if (btnText) btnText.textContent = 'Send Message →';
   }
 }
+
+/* ── ENHANCEMENTS: progress, tilt, spotlight, magnetic, parallax, to-top ── */
+(function () {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // Scroll progress bar
+  const bar = document.createElement('div');
+  bar.id = 'scroll-progress';
+  document.body.appendChild(bar);
+
+  // Back-to-top button
+  const toTop = document.createElement('button');
+  toTop.id = 'to-top';
+  toTop.setAttribute('aria-label', 'Back to top');
+  toTop.innerHTML = '<i class="fas fa-arrow-up"></i>';
+  toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
+  document.body.appendChild(toTop);
+
+  function onScroll() {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.width = (max > 0 ? (scrollY / max) * 100 : 0) + '%';
+    toTop.classList.toggle('show', scrollY > 600);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  if (reduceMotion || !finePointer) return;
+
+  // Stagger reveal delays within each grid/section
+  document.querySelectorAll('.proj-grid, .sk-grid').forEach(grid => {
+    [...grid.children].forEach((el, i) => { el.style.transitionDelay = (i * 0.08) + 's'; });
+  });
+
+  // 3D tilt + spotlight on cards
+  document.querySelectorAll('.proj-card, .sk-cat').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--mx', (x * 100) + '%');
+      card.style.setProperty('--my', (y * 100) + '%');
+      card.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 7}deg) rotateY(${(x - 0.5) * 9}deg) translateY(-6px)`;
+    });
+    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+  });
+
+  // Magnetic pull on primary buttons
+  document.querySelectorAll('.btn-p, .nav-res, .proj-view').forEach(btn => {
+    btn.addEventListener('mousemove', e => {
+      const r = btn.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      btn.style.transform = `translate(${dx * 0.18}px, ${dy * 0.28}px)`;
+    });
+    btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
+  });
+
+  // Gentle hero parallax on floating badges + glows
+  const hero = document.getElementById('hero');
+  const layers = [
+    [document.querySelector('.hb1'), 18],
+    [document.querySelector('.hb2'), -26],
+    [document.querySelector('.hero-bg-glow'), 34],
+    [document.querySelector('.hero-bg-glow2'), -44],
+  ].filter(([el]) => el);
+  if (hero && layers.length) {
+    hero.addEventListener('mousemove', e => {
+      const nx = e.clientX / innerWidth - 0.5;
+      const ny = e.clientY / innerHeight - 0.5;
+      layers.forEach(([el, depth]) => {
+        el.style.translate = `${nx * depth}px ${ny * depth}px`;
+      });
+    });
+  }
+})();
+
+/* ── PRO PACK: Lenis smooth scroll, split hero, mask headings, timeline, cursor label ── */
+(function () {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (reduceMotion) return;
+
+  // 1) Lenis buttery smooth scrolling (graceful if CDN blocked)
+  if (typeof Lenis !== 'undefined' && finePointer) {
+    const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+    function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) { e.preventDefault(); lenis.scrollTo(target, { offset: -70 }); }
+      });
+    });
+  }
+
+  // 2) Split hero first name into staggered letters
+  const ln1 = document.querySelector('.h-name .ln1');
+  if (ln1) {
+    const text = ln1.textContent;
+    ln1.textContent = '';
+    [...text].forEach((ch, i) => {
+      const s = document.createElement('span');
+      s.className = 'ch';
+      s.textContent = ch === ' ' ? '\u00A0' : ch;
+      s.style.animationDelay = (0.75 + i * 0.055) + 's';
+      ln1.appendChild(s);
+    });
+  }
+
+  // 6) Mask-reveal section headings when they enter view
+  const ho = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('inview'); ho.unobserve(e.target); } });
+  }, { threshold: 0.35 });
+  document.querySelectorAll('.s-title').forEach(el => ho.observe(el));
+
+  // 3) Timeline line draws with scroll; items light up as the line passes
+  const timeline = document.querySelector('.timeline');
+  const tlItems = [...document.querySelectorAll('.tl-item')];
+  function drawTimeline() {
+    if (!timeline) return;
+    const r = timeline.getBoundingClientRect();
+    const passed = Math.min(Math.max((innerHeight * 0.72 - r.top) / r.height, 0), 1);
+    timeline.style.setProperty('--tl-progress', passed.toFixed(3));
+    tlItems.forEach(item => {
+      item.classList.toggle('lit', item.getBoundingClientRect().top < innerHeight * 0.72);
+    });
+  }
+  window.addEventListener('scroll', drawTimeline, { passive: true });
+  drawTimeline();
+
+})();
