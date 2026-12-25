@@ -1138,3 +1138,8 @@
     .mf-top{margin-bottom:52px;}
     .mf-giant{margin-top:auto;}
     .mf-bottom{padding-top:44px;}
+
+    /* Hero name: never break "Mohammed" across lines */
+    .h-name{font-size:clamp(3.2rem,8.2vw,7.2rem);}
+    .h-name .ln1,.h-name .ln2{white-space:nowrap;}
+    @media(max-width:760px){.h-name{font-size:clamp(2.4rem,12.5vw,4.2rem);}}
